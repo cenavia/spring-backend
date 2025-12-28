@@ -1,15 +1,6 @@
 package com.company.model;
 import jakarta.persistence.*;
 
-/* Crear una clase **Book** en el paquete `model` con los siguientes campos:
-
-- **id** (Long, clave primaria, autogenerada)
-- **title** (String, no nulo)
-- **author** (String, no nulo)
-- **isbn** (String, único, no nulo)
-- **publishedYear** (Integer, no nulo)
-- **price** (double, no nulo) */
-
 @Entity
 @Table(name = "books")
 public class Book {
