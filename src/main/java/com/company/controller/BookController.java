@@ -1,7 +1,8 @@
 package com.company.controller;
 
 import com.company.model.Book;
-import com.company.repository.BookRepository;
+import com.company.service.BookService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,23 +20,23 @@ import java.util.List;
 @RequestMapping("/books")
 public class BookController {
 
-    private final BookRepository bookRepository;
+    private final BookService bookService;
 
-    public BookController(BookRepository bookRepository) {
-        this.bookRepository = bookRepository;
+    public BookController(BookService bookService) {
+        this.bookService = bookService;
     }
 
     // Crear un libro (POST /books)
     @PostMapping
-    public ResponseEntity<Book> createBook(@RequestBody Book book) {
-        Book saved = bookRepository.save(book);
+    public ResponseEntity<Book> createBook(@Valid @RequestBody Book book) {
+        Book saved = bookService.createBook(book);
         return ResponseEntity.created(URI.create("/books/" + saved.getId())).body(saved);
     }
 
     // Obtener un libro por ID (GET /books/{id})
     @GetMapping("/{id}")
     public ResponseEntity<Book> getBookById(@PathVariable Long id) {
-        return bookRepository.findById(id)
+        return bookService.getBookById(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -43,27 +44,23 @@ public class BookController {
     // Listar todos los libros (GET /books)
     @GetMapping
     public List<Book> getAllBooks() {
-        return bookRepository.findAll();
+        return bookService.getAllBooks();
     }
 
     // Actualizar un libro (PUT /books/{id})
     @PutMapping("/{id}")
-    public ResponseEntity<Book> updateBook(@PathVariable Long id, @RequestBody Book book) {
-        if (!bookRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        book.setId(id);
-        Book updated = bookRepository.save(book);
-        return ResponseEntity.ok(updated);
+    public ResponseEntity<Book> updateBook(@PathVariable Long id, @Valid @RequestBody Book book) {
+        return bookService.updateBook(id, book)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     // Eliminar un libro (DELETE /books/{id})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBook(@PathVariable Long id) {
-        if (!bookRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
+        if (bookService.deleteBook(id)) {
+            return ResponseEntity.noContent().build();
         }
-        bookRepository.deleteById(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.notFound().build();
     }
 }

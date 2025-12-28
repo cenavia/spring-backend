@@ -1,5 +1,6 @@
 package com.company.model;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "books")
@@ -8,24 +9,34 @@ public class Book {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull(message = "El título no puede ser nulo")
+    @Size(min = 1, max = 255, message = "El título debe tener entre 1 y 255 caracteres")
     @Column(nullable = false)
     private String title;
     
+    @NotNull(message = "El autor no puede ser nulo")
+    @Size(min = 1, max = 255, message = "El autor debe tener entre 1 y 255 caracteres")
     @Column(nullable = false)
     private String author;
 
+    @NotNull(message = "El ISBN no puede ser nulo")
+    @Size(min = 10, max = 13, message = "El ISBN debe tener entre 10 y 13 caracteres")
     @Column(nullable = false, unique = true)
     private String isbn;
 
+    @NotNull(message = "El año de publicación no puede ser nulo")
+    @Positive(message = "El año de publicación debe ser un número positivo")
     @Column(nullable = false)
     private Integer publishedYear;
 
+    @NotNull(message = "El precio no puede ser nulo")
+    @Positive(message = "El precio debe ser un número positivo")
     @Column(nullable = false)
-    private double price;   
+    private Double price;   
 
     // Constructors
     public Book() {}
-    public Book(String title, String author, String isbn, Integer publishedYear, double price) {
+    public Book(String title, String author, String isbn, Integer publishedYear, Double price) {
         this.title = title;
         this.author = author;
         this.isbn = isbn;
@@ -68,11 +79,11 @@ public class Book {
     public void setPublishedYear(Integer publishedYear) {
         this.publishedYear = publishedYear;
     }
-    public double getPrice() {
+    public Double getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(Double price) {
         this.price = price;
     }
 
